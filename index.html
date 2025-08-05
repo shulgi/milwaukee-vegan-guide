@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milwaukee Vegan & Gluten-Free Directory</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            background-color: #f8f9fa;
+            color: #2c5530;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c5530, #4a7c59);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .search-container {
+            background: white;
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+            position: sticky;
+            top: 120px;
+            z-index: 99;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #4a7c59;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-box:focus {
+            border-color: #2c5530;
+        }
+
+        .filters {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #4a7c59;
+            background: white;
+            color: #4a7c59;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #4a7c59;
+            color: white;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            position: sticky;
+            top: 200px;
+            z-index: 98;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            background: white;
+            border: none;
+            color: #4a7c59;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab.active {
+            background: #f8f9fa;
+            border-bottom-color: #4a7c59;
+            color: #2c5530;
+        }
+
+        .content {
+            padding: 1rem;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .map-container {
+            width: 100%;
+            height: 50vh;
+            min-height: 300px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .location-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .location-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid #4a7c59;
+        }
+
+        .location-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .location-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c5530;
+            margin-bottom: 0.5rem;
+        }
+
+        .location-address {
+            color: #666;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .location-category {
+            display: inline-block;
+            background: #e8f5e8;
+            color: #2c5530;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .location-budget {
+            font-weight: 600;
+            color: #4a7c59;
+            margin-bottom: 0.5rem;
+        }
+
+        .location-specialty {
+            font-style: italic;
+            color: #555;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .location-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .btn-website {
+            background: #4a7c59;
+            color: white;
+        }
+
+        .btn-website:hover {
+            background: #2c5530;
+        }
+
+        .btn-directions {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .btn-directions:hover {
+            background: #bbdefb;
+        }
+
+        .btn-menu {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .btn-menu:hover {
+            background: #ffe0b2;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .quick-links {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .quick-links h3 {
+            margin-bottom: 1rem;
+            color: #2c5530;
+        }
+
+        .quick-link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .quick-link {
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #4a7c59;
+            font-size: 0.9rem;
+            text-align: center;
+            transition: background 0.3s;
+        }
+
+        .quick-link:hover {
+            background: #e8f5e8;
+        }
+
+        .legend {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .legend h3 {
+            color: #2c5530;
+            margin-bottom: 0.5rem;
+        }
+
+        .legend ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .legend li {
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.2rem;
+            }
+            
+            .location-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tab {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            .search-container {
+                top: 80px;
+            }
+
+            .nav-tabs {
+                top: 160px;
+            }
+
+            .action-btn {
+                font-size: 0.75rem;
+                padding: 0.4rem 0.8rem;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌱 Milwaukee Vegan & Gluten-Free Directory</h1>
+        <p>Your guide to plant-based and allergen-friendly dining</p>
+    </div>
+
+    <div class="search-container">
+        <input type="text" class="search-box" placeholder="Search restaurants, cafes, or groceries..." id="searchInput">
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="restaurant">Restaurants</button>
+            <button class="filter-btn" data-filter="bakery">Bakeries</button>
+            <button class="filter-btn" data-filter="grocery">Groceries</button>
+            <button class="filter-btn" data-filter="market">Markets</button>
+            <button class="filter-btn" data-filter="vegan">100% Vegan</button>
+            <button class="filter-btn" data-filter="gf">Gluten-Free</button>
+        </div>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="map">Map</button>
+        <button class="nav-tab" data-tab="restaurants">Dining</button>
+        <button class="nav-tab" data-tab="groceries">Shopping</button>
+    </div>
+
+    <div class="content">
+        <div class="tab-content active" id="map">
+            <div class="quick-links">
+                <h3>🗺️ Quick Map Links</h3>
+                <div class="quick-link-grid">
+                    <a href="https://www.google.com/maps/search/Milwaukee+vegan+restaurants/@43.0389,-87.9065,12z" target="_blank" class="quick-link">🌱 Vegan Spots</a>
+                    <a href="https://www.google.com/maps/search/Milwaukee+gluten+free+restaurants/@43.0389,-87.9065,12z" target="_blank" class="quick-link">🌾 Gluten-Free</a>
+                    <a href="https://www.google.com/maps/search/Milwaukee+vegetarian+restaurants/@43.0389,-87.9065,12z" target="_blank" class="quick-link">🥗 Vegetarian</a>
+                    <a href="https://www.google.com/maps/search/Milwaukee+natural+foods/@43.0389,-87.9065,12z" target="_blank" class="quick-link">🛒 Natural Foods</a>
+                </div>
+            </div>
+            
+            <div class="map-container">
+                <iframe 
+                    src="https://maps.google.com/maps?width=100%25&amp;height=400&amp;hl=en&amp;q=Cafe+Manna+Brookfield+WI+Blooming+Lotus+Bakery+Milwaukee+WI+Urban+Beets+Wauwatosa+WI+Strange+Town+Milwaukee+WI+Screaming+Tuna+Milwaukee+WI&amp;t=&amp;z=11&amp;ie=UTF8&amp;iwloc=B&amp;output=embed"
+                    width="100%" 
+                    height="100%" 
+                    style="border:0;" 
+                    allowfullscreen="" 
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+
+            <div class="quick-links">
+                <h3>📍 Individual Location Maps</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem; margin-top: 1rem;">
+                    <a href="https://maps.google.com/?q=Cafe+Manna+3815+N+Brookfield+Rd+Brookfield+WI" target="_blank" class="quick-link">🥗 Café Manna</a>
+                    <a href="https://maps.google.com/?q=Blooming+Lotus+Bakery+2215+E+North+Ave+Milwaukee+WI" target="_blank" class="quick-link">🍞 Blooming Lotus</a>
+                    <a href="https://maps.google.com/?q=Urban+Beets+3077+N+Mayfair+Rd+Wauwatosa+WI" target="_blank" class="quick-link">🥤 Urban Beets</a>
+                    <a href="https://maps.google.com/?q=Strange+Town+2101+N+Prospect+Ave+Milwaukee+WI" target="_blank" class="quick-link">🍷 Strange Town</a>
+                    <a href="https://maps.google.com/?q=Screaming+Tuna+106+West+Seeboth+St+Milwaukee+WI" target="_blank" class="quick-link">🍣 Screaming Tuna</a>
+                    <a href="https://maps.google.com/?q=Milwaukee+Public+Market+400+N+Water+St+Milwaukee+WI" target="_blank" class="quick-link">🏪 Public Market</a>
+                    <a href="https://maps.google.com/?q=Outpost+Natural+Foods+Milwaukee+WI" target="_blank" class="quick-link">🛒 Outpost Foods</a>
+                    <a href="https://maps.google.com/?q=Thai+Namite+932+E+Brady+St+Milwaukee+WI" target="_blank" class="quick-link">🍜 Thai-Namite</a>
+                </div>
+            </div>
+
+            <div class="legend">
+                <h3>📍 Key Neighborhoods</h3>
+                <ul>
+                    <li><strong>Downtown/Third Ward:</strong> Screaming Tuna, Milwaukee Public Market, On The Bus</li>
+                    <li><strong>East Side:</strong> Strange Town, Beans & Barley, Blooming Lotus Bakery</li>
+                    <li><strong>Brady St/Riverwest:</strong> Thai-Namite, Beerline Cafe</li>
+                    <li><strong>Wauwatosa:</strong> Urban Beets, WauwaTiki, BelAir Cantina</li>
+                    <li><strong>Brookfield:</strong> Café Manna (Wisconsin's first vegetarian restaurant!)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="tab-content" id="restaurants">
+            <div class="location-grid" id="restaurantGrid">
+                <!-- Restaurant cards will be generated by JavaScript -->
+            </div>
+            <div class="no-results hidden" id="noResultsRestaurants">
+                <p>No restaurants found matching your search criteria.</p>
+            </div>
+        </div>
+
+        <div class="tab-content" id="groceries">
+            <div class="location-grid" id="groceryGrid">
+                <!-- Grocery cards will be generated by JavaScript -->
+            </div>
+            <div class="no-results hidden" id="noResultsGroceries">
+                <p>No grocery stores found matching your search criteria.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="legend">
+        <h3>💰 Budget Legend</h3>
+        <ul>
+            <li><strong>$</strong> = Under $15 per person</li>
+            <li><strong>$$</strong> = $15-25 per person</li>
+            <li><strong>$$$</strong> = $25-40+ per person</li>
+        </ul>
+    </div>
+
+    <script>
+        // Location data
+        const locations = {
+            restaurants: [
+                {
+                    name: "Café Manna",
+                    address: "3815 N. Brookfield Rd, Brookfield",
+                    category: "Vegetarian Restaurant",
+                    budget: "$$-$$$",
+                    specialty: "100% vegetarian, extensive vegan & GF menu",
+                    website: "https://cafemanna.com/",
+                    menu: "https://cafemanna.com/menu/",
+                    maps: "https://maps.google.com/?q=3815+N.+Brookfield+Rd,+Brookfield,+WI",
+                    notes: "Wisconsin's first vegetarian restaurant, clear menu markings",
+                    tags: ["vegetarian", "vegan", "gf", "restaurant"]
+                },
+                {
+                    name: "Blooming Lotus Bakery",
+                    address: "2215 E. North Ave (East Side) / 3948 N. Maryland Ave (Shorewood)",
+                    category: "Dedicated Bakery",
+                    budget: "$$",
+                    specialty: "100% grain-free, gluten-free, vegan, oil-free",
+                    website: "https://www.blbmke.com/",
+                    menu: "https://www.blbmke.com/",
+                    maps: "https://maps.google.com/?q=2215+E.+North+Ave,+Milwaukee,+WI",
+                    notes: "Completely dedicated facility, nut/seed flour breads",
+                    tags: ["bakery", "vegan", "gf", "dedicated"]
+                },
+                {
+                    name: "Urban Beets Café & Juicery",
+                    address: "3077 N Mayfair Rd, Wauwatosa",
+                    category: "Vegan Café",
+                    budget: "$$-$$$",
+                    specialty: "100% vegan, extensive GF markings",
+                    website: "",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=3077+N+Mayfair+Rd,+Wauwatosa,+WI",
+                    notes: "Power bowls, fresh juices, smoothies",
+                    tags: ["vegan", "cafe", "gf", "dedicated"]
+                },
+                {
+                    name: "On The Bus",
+                    address: "400 N. Water St (Milwaukee Public Market)",
+                    category: "Food Truck/Vegan",
+                    budget: "$",
+                    specialty: "100% vegan in converted VW bus, extensive GF",
+                    website: "https://www.onthebusmke.com/",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=400+N.+Water+St,+Milwaukee,+WI",
+                    notes: "Korean Kimchi Burger, acai bowls, GF milkshakes",
+                    tags: ["vegan", "food-truck", "gf", "dedicated"]
+                },
+                {
+                    name: "Screaming Tuna",
+                    address: "106 West Seeboth St (Third Ward)",
+                    category: "Sushi/Asian",
+                    budget: "$$-$$$",
+                    specialty: "Vegan sushi, GF preparations",
+                    website: "https://screamingtuna.com/",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=106+West+Seeboth+St,+Milwaukee,+WI",
+                    notes: "Mean Green Roll, Mango Roll, dedicated GF soy sauce",
+                    tags: ["sushi", "asian", "vegan", "gf", "restaurant"]
+                },
+                {
+                    name: "Strange Town",
+                    address: "2101 N Prospect Ave",
+                    category: "Vegan Fine Dining",
+                    budget: "$$$",
+                    specialty: "Plant-based natural wine bar, farm-to-table",
+                    website: "https://strange-town.webflow.io/",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=2101+N+Prospect+Ave,+Milwaukee,+WI",
+                    notes: "50%+ GF menu, reservations essential, Wed-Sat only",
+                    tags: ["vegan", "fine-dining", "gf", "wine", "restaurant"]
+                },
+                {
+                    name: "Beans & Barley",
+                    address: "1901 E. North Ave",
+                    category: "Natural Foods Café",
+                    budget: "$",
+                    specialty: "Longest-running natural foods café (since 1973)",
+                    website: "https://beansandbarley.com/",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=1901+E.+North+Ave,+Milwaukee,+WI",
+                    notes: "Tofu scramble, vegan breakfast, GF bread +$2",
+                    tags: ["cafe", "vegetarian", "vegan", "gf", "breakfast"]
+                },
+                {
+                    name: "Thai-Namite",
+                    address: "932 E Brady St (Brady Street)",
+                    category: "Thai",
+                    budget: "$$",
+                    specialty: "Clear GF/V menu markings",
+                    website: "https://thai-namite.com/milwaukee-thai-namite-restaurant-food-menu",
+                    menu: "https://thai-namite.com/milwaukee-thai-namite-restaurant-food-menu",
+                    maps: "https://maps.google.com/?q=932+E+Brady+St,+Milwaukee,+WI",
+                    notes: "Fresh Spring Rolls, coconut curries, Pad Thai",
+                    tags: ["thai", "asian", "vegan", "gf", "restaurant"]
+                }
+            ],
+            bakeries: [
+                {
+                    name: "Classy Girl Cupcakes",
+                    address: "825 N Jefferson St (Cathedral Square)",
+                    category: "Bakery",
+                    budget: "$$",
+                    specialty: "GF, vegan, keto options",
+                    website: "https://www.classygirlcupcakes.com/",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=825+N+Jefferson+St,+Milwaukee,+WI",
+                    notes: "Thousands of custom designs",
+                    tags: ["bakery", "vegan", "gf", "keto", "custom"]
+                },
+                {
+                    name: "Always AOK Bakery",
+                    address: "Milwaukee, WI",
+                    category: "Dedicated Bakery",
+                    budget: "$$",
+                    specialty: "100% peanut/tree nut/egg-free facility",
+                    website: "",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=Milwaukee,+WI",
+                    notes: "99% of items both GF and vegan",
+                    tags: ["bakery", "vegan", "gf", "dedicated", "allergy-friendly"]
+                }
+            ],
+            groceries: [
+                {
+                    name: "Outpost Natural Foods",
+                    address: "4 metro locations: Capitol Drive, State St (Wauwatosa), Kinnickinnic Ave, West State St",
+                    category: "Natural Foods Co-op",
+                    budget: "$$",
+                    specialty: "Best vegan/GF selection in Milwaukee",
+                    website: "https://www.outpost.coop/",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=Outpost+Natural+Foods+Milwaukee,+WI",
+                    notes: "Hot bars, prepared foods, curbside pickup",
+                    tags: ["grocery", "coop", "vegan", "gf", "prepared-foods"]
+                },
+                {
+                    name: "Woodman's Markets",
+                    address: "Oak Creek, Menomonee Falls",
+                    category: "Large Format Grocery",
+                    budget: "$",
+                    specialty: "Best value, dedicated GF aisles 19-20",
+                    website: "",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=Woodmans+Markets+Oak+Creek,+WI",
+                    notes: "Cash/debit only (Discover accepted)",
+                    tags: ["grocery", "budget", "gf", "large-format"]
+                },
+                {
+                    name: "Whole Foods Market",
+                    address: "Milwaukee location",
+                    category: "Premium Grocery",
+                    budget: "$$$",
+                    specialty: "Hot/salad bars with keto/paleo items",
+                    website: "https://www.wholefoodsmarket.com/stores/mlw",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=Whole+Foods+Market+Milwaukee,+WI",
+                    notes: "Premium options, delivery available",
+                    tags: ["grocery", "premium", "vegan", "gf", "keto", "paleo"]
+                },
+                {
+                    name: "Trader Joe's",
+                    address: "Multiple Milwaukee locations",
+                    category: "Budget Grocery",
+                    budget: "$",
+                    specialty: "75+ dual-friendly items",
+                    website: "",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=Trader+Joes+Milwaukee,+WI",
+                    notes: "Budget-friendly specialty items",
+                    tags: ["grocery", "budget", "vegan", "gf"]
+                },
+                {
+                    name: "Festival Foods",
+                    address: "Multiple locations",
+                    category: "Mid-range Grocery",
+                    budget: "$$",
+                    specialty: "Quality mid-range selections",
+                    website: "",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=Festival+Foods+Milwaukee,+WI",
+                    notes: "Standard grocery with good GF section",
+                    tags: ["grocery", "mid-range", "gf"]
+                }
+            ],
+            markets: [
+                {
+                    name: "Milwaukee Public Market",
+                    address: "400 N. Water St, Historic Third Ward",
+                    category: "Food Hall/Market",
+                    budget: "$-$$$",
+                    specialty: "19+ independent merchants",
+                    website: "https://milwaukeepublicmarket.org/",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=400+N.+Water+St,+Milwaukee,+WI",
+                    notes: "Multiple vegan/GF vendors under one roof",
+                    tags: ["market", "food-hall", "vegan", "gf", "vendors"]
+                },
+                {
+                    name: "Fondy Farmers Market",
+                    address: "2200 W. Fond Du Lac Ave",
+                    category: "Farmers Market",
+                    budget: "$-$$",
+                    specialty: "80+ vendors, 'Mor Bakehouse' GF kitchen",
+                    website: "https://fondymke.org/",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=2200+W.+Fond+Du+Lac+Ave,+Milwaukee,+WI",
+                    notes: "May-November, seasonal outdoor market",
+                    tags: ["market", "farmers-market", "gf", "seasonal"]
+                },
+                {
+                    name: "West Allis Farmers Market",
+                    address: "6501 W. National Ave, West Allis",
+                    category: "Farmers Market",
+                    budget: "$",
+                    specialty: "Area's oldest/largest (since 1919)",
+                    website: "",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=6501+W.+National+Ave,+West+Allis,+WI",
+                    notes: "Saturdays 12-5pm, heavy produce focus",
+                    tags: ["market", "farmers-market", "produce"]
+                },
+                {
+                    name: "South Shore Farmers Market",
+                    address: "Various locations",
+                    category: "Farmers Market",
+                    budget: "$-$$",
+                    specialty: "Seasonal vendors",
+                    website: "https://southshorefarmersmarket.com/",
+                    menu: "",
+                    maps: "https://maps.google.com/?q=South+Shore+Farmers+Market+Milwaukee,+WI",
+                    notes: "June-October, fresh produce and prepared foods",
+                    tags: ["market", "farmers-market", "seasonal", "prepared-foods"]
+                }
+            ]
+        };
+
+        // DOM elements
+        const searchInput = document.getElementById('searchInput');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const restaurantGrid = document.getElementById('restaurantGrid');
+        const groceryGrid = document.getElementById('groceryGrid');
+
+        // State
+        let currentFilter = 'all';
+        let currentSearch = '';
+
+        // Initialize the app
+        function init() {
+            renderLocations();
+            setupEventListeners();
+        }
+
+        // Event listeners
+        function setupEventListeners() {
+            searchInput.addEventListener('input', handleSearch);
+            
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', handleFilter);
+            });
+
+            navTabs.forEach(tab => {
+                tab.addEventListener('click', handleTabChange);
+            });
+        }
+
+        // Handle search
+        function handleSearch(e) {
+            currentSearch = e.target.value.toLowerCase();
+            renderLocations();
+        }
+
+        // Handle filter
+        function handleFilter(e) {
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            e.target.classList.add('active');
+            currentFilter = e.target.dataset.filter;
+            updateMap();
+            renderLocations();
+        }
+
+        // Handle tab change
+        function handleTabChange(e) {
+            navTabs.forEach(tab => tab.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            e.target.classList.add('active');
+            document.getElementById(e.target.dataset.tab).classList.add('active');
+        }
+
+        // Filter locations based on search and filter
+        function filterLocations(locations, type) {
+            return locations.filter(location => {
+                // Search filter
+                const matchesSearch = !currentSearch || 
+                    location.name.toLowerCase().includes(currentSearch) ||
+                    location.address.toLowerCase().includes(currentSearch) ||
+                    location.category.toLowerCase().includes(currentSearch) ||
+                    location.specialty.toLowerCase().includes(currentSearch) ||
+                    location.notes.toLowerCase().includes(currentSearch);
+
+                // Category filter
+                let matchesFilter = true;
+                if (currentFilter !== 'all') {
+                    switch (currentFilter) {
+                        case 'restaurant':
+                            matchesFilter = location.tags.includes('restaurant') || location.tags.includes('cafe') || location.tags.includes('food-truck');
+                            break;
+                        case 'bakery':
+                            matchesFilter = location.tags.includes('bakery');
+                            break;
+                        case 'grocery':
+                            matchesFilter = location.tags.includes('grocery') || location.tags.includes('coop');
+                            break;
+                        case 'market':
+                            matchesFilter = location.tags.includes('market') || location.tags.includes('food-hall');
+                            break;
+                        case 'vegan':
+                            matchesFilter = location.tags.includes('vegan') || location.tags.includes('dedicated');
+                            break;
+                        case 'gf':
+                            matchesFilter = location.tags.includes('gf');
+                            break;
+                    }
+                }
+
+                return matchesSearch && matchesFilter;
+            });
+        }
+
+        // Update map based on current filter
+        function updateMap() {
+            const mapContainer = document.querySelector('.map-container iframe');
+            let mapQuery = '';
+            
+            switch (currentFilter) {
+                case 'restaurant':
+                    mapQuery = 'Milwaukee+WI+vegan+restaurants+vegetarian+cafes';
+                    break;
+                case 'bakery':
+                    mapQuery = 'Milwaukee+WI+vegan+bakery+gluten+free+bakery';
+                    break;
+                case 'grocery':
+                    mapQuery = 'Milwaukee+WI+natural+foods+grocery+Outpost+Whole+Foods';
+                    break;
+                case 'market':
+                    mapQuery = 'Milwaukee+Public+Market+farmers+market';
+                    break;
+                case 'vegan':
+                    mapQuery = 'Strange+Town+Milwaukee+Urban+Beets+Wauwatosa+Blooming+Lotus+Milwaukee';
+                    break;
+                case 'gf':
+                    mapQuery = 'Milwaukee+WI+gluten+free+restaurants+bakery';
+                    break;
+                case 'all':
+                default:
+                    mapQuery = 'Cafe+Manna+Brookfield+WI+Blooming+Lotus+Bakery+Milwaukee+WI+Urban+Beets+Wauwatosa+WI+Strange+Town+Milwaukee+WI+Screaming+Tuna+Milwaukee+WI';
+                    break;
+            }
+            
+            const newSrc = `https://maps.google.com/maps?width=100%25&height=400&hl=en&q=${mapQuery}&t=&z=11&ie=UTF8&iwloc=B&output=embed`;
+            mapContainer.src = newSrc;
+        }
+
+        // Create a location card
+        function createLocationCard(location) {
+            const card = document.createElement('div');
+            card.className = 'location-card';
+            
+            const websiteButton = location.website ? 
+                `<a href="${location.website}" target="_blank" class="action-btn btn-website">🌐 Website</a>` : '';
+            
+            const menuButton = location.menu ? 
+                `<a href="${location.menu}" target="_blank" class="action-btn btn-menu">📋 Menu</a>` : '';
+
+            card.innerHTML = `
+                <div class="location-name">${location.name}</div>
+                <div class="location-address">${location.address}</div>
+                <div class="location-category">${location.category}</div>
+                <div class="location-budget">${location.budget}</div>
+                <div class="location-specialty">${location.specialty}</div>
+                <div class="location-actions">
+                    ${websiteButton}
+                    <a href="${location.maps}" target="_blank" class="action-btn btn-directions">📍 Directions</a>
+                    ${menuButton}
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Render locations
+        function renderLocations() {
+            // Clear existing content
+            restaurantGrid.innerHTML = '';
+            groceryGrid.innerHTML = '';
+
+            // Combine restaurants and bakeries for dining tab
+            const diningLocations = [...locations.restaurants, ...locations.bakeries];
+            const filteredDining = filterLocations(diningLocations, 'dining');
+            
+            // Combine groceries and markets for shopping tab
+            const shoppingLocations = [...locations.groceries, ...locations.markets];
+            const filteredShopping = filterLocations(shoppingLocations, 'shopping');
+
+            // Render dining locations
+            if (filteredDining.length === 0) {
+                document.getElementById('noResultsRestaurants').classList.remove('hidden');
+            } else {
+                document.getElementById('noResultsRestaurants').classList.add('hidden');
+                filteredDining.forEach(location => {
+                    restaurantGrid.appendChild(createLocationCard(location));
+                });
+            }
+
+            // Render shopping locations
+            if (filteredShopping.length === 0) {
+                document.getElementById('noResultsGroceries').classList.remove('hidden');
+            } else {
+                document.getElementById('noResultsGroceries').classList.add('hidden');
+                filteredShopping.forEach(location => {
+                    groceryGrid.appendChild(createLocationCard(location));
+                });
+            }
+        }
+
+        // Initialize the app when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
